@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>40K 데이터시트 번역 도우미</title>
-  <link rel="stylesheet" href="styles.css?v=20261114-2">
+  <link rel="stylesheet" href="styles.css?v=20261128-data-rules-1">
   <link rel="stylesheet" href="app-loading.css?v=20261105-1">
   <link rel="stylesheet" href="datasheet-cards.css?v=20261107-3">
 </head>
@@ -17,7 +17,7 @@
     <section class="connection-progress-panel" aria-label="데이터 연결 진행 상황">
       <div class="connection-progress-heading"><strong>데이터 연결</strong><span id="connection-progress-percent">대기</span></div>
       <progress id="connection-progress" max="100" value="0" aria-label="BSData 연결 진행률"></progress>
-      <div id="data-status" class="data-status" role="status">편성표를 불러오면 BSData와 공통 규칙 연결을 시작합니다.</div>
+      <div id="data-status" class="data-status" role="status">편성표를 불러오면 진영 자료와 공통 규칙 연결을 시작합니다.</div>
     </section>
     <nav class="view-tabs" aria-label="도구 페이지">
       <button type="button" class="view-tab active" data-view="roster">로스터</button>
@@ -107,9 +107,11 @@
   <script defer src="stratagem-translations.js?v=20261030-3"></script>
   <script defer src="roster-builder-wargear-policy.js?v=20261104-1"></script>
   <script defer src="app-data-cache.js?v=20261104-3"></script>
+  <script defer src="data/40kdc-local.generated.js?v=20261128-1"></script>
+  <script defer src="data-source-40kdc.js?v=20261128-1"></script>
   <script defer src="datasheet-images.generated.js?v=20261106-1"></script>
   <script defer src="datasheet-images.js?v=20261106-1"></script>
-  <script defer src="app.js?v=20261114-9"></script>
+  <script defer src="app.js?v=20261128-data-rules-1"></script>
   <script defer src="roster-builder-ui.js?v=20261104-1"></script>
   <script defer src="roster-builder-official-ui.js?v=20261108-1"></script>
 </body>

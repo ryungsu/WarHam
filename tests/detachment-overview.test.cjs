@@ -39,7 +39,7 @@ test('data overview and navigator use only the roster-selected detachment', () =
   assert.equal(context.gameDataDetachmentMatches({ detachments: [] }, { detachment_id: 'other-id', detachment: 'Another Detachment' }, selected), false);
 });
 
-test('data overview includes collapsed common and selected detachment stratagem groups', () => {
+test('data overview includes collapsed faction rules, detachment abilities and stratagem groups', () => {
   const context=vm.createContext({
     detachmentLabel:()=> 'Gladius Task Force',
     coreStratagems:[{name:'Smokescreen',isCore:true}],
@@ -47,18 +47,29 @@ test('data overview includes collapsed common and selected detachment stratagem 
     uniqueStratagemItems:items=>items,
     selectedDetachmentStratagems:()=>[{name:'Detachment Stratagem'}],
     renderDataOverviewStratagemRows:items=>items.map(item=>item.name).join(''),
-    renderDetachmentRules:()=>'<details class="detachment-rules"></details>',
+    factionArmyRules:[{name:{ko:'전투 교리',en:'Combat Doctrines'},rules:[{text:{ko:'팩션 규칙 설명'}}]}],
+    detachmentRules:[{name:{ko:'신속한 공격',en:'Swift Assault'},rules:[{text:{ko:'편제 능력 설명'}}]}],
+    localizedRuleValue:value=>typeof value==='object'?value.ko||value.en:value,
+    factionRuleDescription:rule=>rule.rules.map(item=>item.text.ko).join('\n'),
+    renderRuleMarkup:value=>value,
     translateTerms:value=>value,
     rosterFactionLabel:()=> 'Ultramarines',
     escapeHtml:value=>String(value),
-    stratagemLoadStatus:'연결 완료'
+    stratagemLoadStatus:'연결 완료',
+    detachmentRulesStatus:''
   });
-  const start=source.indexOf('function renderDataDetachmentOverview('),end=source.indexOf('function updateDataDetachmentOverview(',start);
+  const start=source.indexOf('function renderDataOverviewRuleGroup('),end=source.indexOf('function updateDataDetachmentOverview(',start);
   vm.runInContext(source.slice(start,end),context);
   const html=context.renderDataDetachmentOverview();
+  assert.match(html,/data-rule-section="faction"[^>]*><summary>팩션 공통 규칙 <span>1개/);
+  assert.match(html,/data-rule-section="detachment"[^>]*><summary>선택 디태치먼트 능력 <span>1개/);
+  assert.match(html,/전투 교리.*팩션 규칙 설명/s);
+  assert.match(html,/신속한 공격.*편제 능력 설명/s);
+  assert(html.indexOf('data-rule-section="faction"')<html.indexOf('data-rule-section="detachment"'));
+  assert(html.indexOf('data-rule-section="detachment"')<html.indexOf('data-stratagem-section="common"'));
   assert.match(html,/data-stratagem-section="common"[^>]*><summary>공용 스트라타젬 <span>1개/);
   assert.match(html,/data-stratagem-section="detachment"[^>]*><summary>선택 편제 스트라타젬 <span>1개/);
-  assert.doesNotMatch(html,/data-stratagem-section="(?:common|detachment)" open/);
+  assert.doesNotMatch(html,/data-(?:rule|stratagem)-section="(?:faction|common|detachment)" open/);
 });
 
 test('keyword roster matches combine attached units and ignore partial keyword names', () => {

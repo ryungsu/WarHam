@@ -18,6 +18,8 @@ const context = vm.createContext({
   abilityTextTranslations: new Map(),
   abilityTranslations: new Map(),
   v2LabelTranslations: new Map(),
+  v2RuleTranslations: new Map(),
+  ruleFeedKey: (name,source) => `${name}|${source}`,
   translations: new Map(),
   sourceDescriptionFor: () => '',
   escapeHtml: value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])),
@@ -63,6 +65,19 @@ test('Smoke links to Smokescreen and unit-name keywords use their datasheet', ()
   assert.match(scout.description,/데이터시트 키워드/);
   assert.equal(context.keywordInfo('Unknown Squad'),null);
   context.db.units=[];
+});
+test('Deep Strike uses one bilingual link in related rules and translated prose', () => {
+  assert.match(source,/\["Deep Strike","심층 강습"\]/);
+  context.abilityTranslations.set('Deep Strike','심층 강습');
+  context.sourceDescriptionFor=name=>name==='Deep Strike'?'Deep Strike deployment rule':'';
+  const english=context.keywordInfo('Deep Strike');
+  assert.equal(english.ko,'심층 강습');
+  assert.equal(context.keywordInfo('심층 강습').key,english.key);
+  assert.match(context.renderKeywordButton('Deep Strike'),/data-keyword="Deep Strike"[^>]*>심층 강습 \(Deep Strike\)/);
+  const linked=context.richText('이 유닛은 심층 강습 (Deep Strike) 규칙을 가집니다.');
+  assert.equal((linked.match(/data-keyword="Deep Strike"/g)||[]).length,1);
+  context.sourceDescriptionFor=()=>'';
+  context.abilityTranslations.delete('Deep Strike');
 });
 
 test('conditional Devastating Wounds resolves with its target restriction', () => {
