@@ -62,6 +62,59 @@ test('Bladeguard roster power weapons resolve to the current sword profile for e
   const unrelated={name:'Master-crafted Power Sword',typeName:'Melee Weapons'};
   assert.equal(context.weaponRosterItemMatches(unrelated,'Master-crafted power weapon',[unrelated]),false);
 });
+
+test('Eradicator multi-melta equips both standard and Hunter profiles from Korean roster text',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const context=vm.createContext({window:{},norm:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''),weaponName:value=>value,translateTerms:value=>value,profileDisplayName:profile=>profile.name});
+  vm.runInContext(app.slice(app.indexOf('function fortykdcKeywordLabel('),app.indexOf('function enrichFortykdcUnitLoadouts(')),context);
+  vm.runInContext(app.slice(app.indexOf('function normalizeLoadoutText('),app.indexOf('function replaceRosterWeaponChoice(')),context);
+  vm.runInContext(app.slice(app.indexOf('function weaponEquippedModelCount('),app.indexOf('function equippedWargearProfiles(')),context);
+  const source=localSource().WarhammerFortykdcSource;
+  const [unit]=context.adaptFortykdcUnits(source.get('adeptus-astartes','units.json').filter(item=>item.id==='eradicator-squad-with-melta-rifles'),source.get('adeptus-astartes','weapons.json'),'adeptus-astartes');
+  const weapons=unit.profiles.filter(profile=>/Weapons$/.test(profile.typeName));
+  const melta=weapons.filter(profile=>profile.name.startsWith('Multi-melta'));
+  const roster={modelLoadouts:[{name:'Eradicator with Multi-melta',models:2,items:[{name:'멀티멜타',count:2}]}]};
+  assert.equal(melta.length,2);
+  for(const profile of melta)assert.equal(context.weaponLoadoutAssignments(profile,roster,2,weapons)[0]?.count,2,profile.name);
+  assert.equal(context.unmatchedRosterWeapons(roster,weapons,unit.profiles).length,0);
+});
+
+test('Calgar gauntlets split ranged and melee profiles by each profile range',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const context=vm.createContext({window:{},norm:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'')});
+  vm.runInContext(app.slice(app.indexOf('function fortykdcKeywordLabel('),app.indexOf('function enrichFortykdcUnitLoadouts(')),context);
+  const source=localSource().WarhammerFortykdcSource;
+  const [calgar]=context.adaptFortykdcUnits(source.get('adeptus-astartes','units.json').filter(item=>item.id==='marneus-calgar'),source.get('adeptus-astartes','weapons.json'),'adeptus-astartes');
+  const gauntlets=calgar.profiles.filter(profile=>profile.name.startsWith('Gauntlets of Ultramar'));
+  assert(gauntlets.some(profile=>profile.typeName==='Ranged Weapons'&&profile.characteristics.some(item=>item.name==='BS')));
+  assert(gauntlets.some(profile=>profile.typeName==='Melee Weapons'&&profile.characteristics.some(item=>item.name==='WS')));
+});
+
+test('Terminator shield and Decimus Gravis models show separate roster stat profiles',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const context=vm.createContext({window:{},norm:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''),normalizeLoadoutText:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),rosterBuilderWargearPolicy:{normalizeUnitWargearOptions:(_id,options)=>options}});
+  vm.runInContext(app.slice(app.indexOf('function fortykdcKeywordLabel('),app.indexOf('function filterAstartesFallbackUnits(')),context);
+  vm.runInContext(app.slice(app.indexOf('function rosterModelStatProfiles('),app.indexOf('function renderProfiles(')),context);
+  const source=localSource().WarhammerFortykdcSource,units=source.get('adeptus-astartes','units.json'),weapons=source.get('adeptus-astartes','weapons.json'),compositions=source.get('adeptus-astartes','unit-compositions.json');
+  const adapted=context.enrichFortykdcUnitLoadouts(context.adaptFortykdcUnits(units.filter(item=>['deathwatch-terminator-squad','decimus-kill-team'].includes(item.id)),weapons,'adeptus-astartes'),compositions,[],weapons);
+  const term=adapted.find(item=>item.id==='40kdc-deathwatch-terminator-squad');
+  term.profiles.push({name:'Storm Shield',typeName:'Abilities',characteristics:[{name:'Description',value:source.abilities('deathwatch-terminator-squad').find(item=>item.name==='Storm Shield').description}]});
+  const termRows=context.rosterModelStatProfiles({modelLoadouts:[
+    {name:'Deathwatch Terminator · Storm Shield + Thunder Hammer',models:1,items:[{name:'Storm Shield',count:1}]},
+    {name:'Deathwatch Terminator Sergeant',models:1,items:[{name:'Storm Shield',count:1}]},
+    {name:'Deathwatch Terminator · Plasma cannon + Chainfist',models:3,items:[{name:'Plasma cannon',count:3}]}
+  ]},term,term.profiles);
+  assert.equal(termRows.find(row=>row.characteristics.find(item=>item.name==='W')?.value==='4')?.count,2);
+  assert.equal(termRows.find(row=>row.characteristics.find(item=>item.name==='W')?.value==='3')?.count,3);
+  const decimus=adapted.find(item=>item.id==='40kdc-decimus-kill-team');
+  const decimusRows=context.rosterModelStatProfiles({modelLoadouts:[
+    {name:'Kill Team Sergeant',models:1,items:[]},
+    {name:'Gravis Veteran',models:1,items:[]},
+    {name:'Deathwatch Veteran with Heavy Thunder Hammer and Bolt Pistol',models:3,items:[]}
+  ]},decimus,decimus.profiles);
+  assert.equal(decimusRows.find(row=>row.profile.name==='Gravis Veteran')?.count,1);
+  assert.equal(decimusRows.find(row=>row.profile.name!=='Gravis Veteran')?.count,4);
+});
 test('chapter filter keeps Ultramarines and Deathwatch rosters separate',()=>{
   const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
   const start=app.indexOf('function filterAstartesFallbackUnits('),end=app.indexOf('async function loadFortykdcFallback(',start);
