@@ -114,6 +114,16 @@ test('Terminator shield and Decimus Gravis models show separate roster stat prof
   ]},decimus,decimus.profiles);
   assert.equal(decimusRows.find(row=>row.profile.name==='Gravis Veteran')?.count,1);
   assert.equal(decimusRows.find(row=>row.profile.name!=='Gravis Veteran')?.count,4);
+  const rosterNameRows=context.rosterModelStatProfiles({modelLoadouts:[
+    {name:'Kill Team Sergeant',models:1,items:[]},
+    {name:'Gravis Veteran',models:1,items:[]},
+    {name:'Deathwatch Veteran · Knives and Fists + Special-issue bolt pistol + Deathwatch marksman bolt carbine',models:1,items:[]},
+    {name:'Deathwatch Veteran · Bolt pistol + Knives and Fists + Stalker bolt rifle',models:1,items:[]},
+    {name:'Deathwatch Veteran · Bolt pistol + 역장 무기 + Astartes shield',models:1,items:[]}
+  ]},decimus,decimus.profiles);
+  assert.equal(rosterNameRows.reduce((sum,row)=>sum+row.count,0),5);
+  assert.equal(rosterNameRows.find(row=>row.profile.name==='Gravis Veteran')?.count,1);
+  assert.equal(rosterNameRows.find(row=>row.profile.name!=='Gravis Veteran')?.count,4);
 });
 test('chapter filter keeps Ultramarines and Deathwatch rosters separate',()=>{
   const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
