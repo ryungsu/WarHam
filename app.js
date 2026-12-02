@@ -412,6 +412,12 @@ function correctRuleStatTranslation(source,translated){
   });
 }
 const reviewedRuleText={
+    "codex adept":"이 유닛에는 강습 독트린, 데바스테이터 독트린, 전술 독트린이 모두 활성화됩니다.",
+    "master tactician":"내 이동 단계에 이 모델에서 9인치 이내에 있고 이 모델에게 보이는 아군 아뎁투스 아스타르테스 유닛 하나와 전투 독트린 하나를 선택할 수 있습니다. 선택한 독트린은 다음 내 지휘 단계가 시작될 때까지 그 유닛에 활성화됩니다.",
+    "thunderhawk insertion":"전투 대형 선언 단계에 아군 그라비스, 포보스 또는 택티쿠스 유닛 하나를 선택할 수 있습니다. 선택한 유닛은 심층 강습(Deep Strike) 능력을 얻습니다.",
+    "primarch of the xiii (aura)":"이 유닛에서 6인치 이내에 있는 아군 아뎁투스 아스타르테스 유닛의 공격은 명중 굴림 결과 1과 운드 굴림 결과 1을 다시 굴릴 수 있습니다.",
+    "leader of astartes":"이 유닛이 아군 아뎁투스 아스타르테스 인팬트리 유닛에서 3인치 이내에 있는 동안 은밀한 단독 행동(Lone Operative) 능력을 가집니다.",
+    "strategium command":"양측 플레이어가 군대 배치를 마쳤을 때 아군 아뎁투스 아스타르테스 유닛을 최대 3개까지 재배치할 수 있습니다. 이때 전략 예비대에 이미 몇 개의 유닛이 있든 관계없이 해당 유닛들을 전략 예비대로 배치할 수 있습니다.",
     "supreme commander":"이 모델을 아미에 편성했다면 반드시 이 모델을 워로드로 지정해야 합니다.",
     "blessings of the omnissiah":"내 이동 단계에서 이 유닛이 이동을 시작하거나 마칠 때, 이 모델에서 3인치 이내에 있는 아군 아뎁투스 아스타르테스 차량 모델 하나를 선택할 수 있습니다. 선택한 차량 모델은 운드 D3을 회복합니다. 또한 다음 내 이동 단계가 시작될 때까지 그 차량 모델의 공격은 명중 굴림과 운드 굴림에 적용되는 수정치를 무시할 수 있습니다.",
     "bladeguard (once per turn, per unit)":"전투 단계에 이 유닛이 싸우도록 선택되거나 적 유닛이 이 유닛을 공격 대상으로 선택했을 때, 다음 중 하나를 선택할 수 있습니다. 이 유닛의 근접 공격 명중 굴림에 +1을 더합니다. 또는 이 유닛을 대상으로 하는 공격의 명중 굴림에 -1을 적용합니다. 이 능력은 유닛당 턴마다 한 번 사용할 수 있습니다.",
@@ -425,6 +431,12 @@ const reviewedRuleText={
 function translateRulesText(profileName,text="",identity={}){
   const key=textKey(profileName);
   const reviewedSourceChecks={
+    "codex adept":/assault doctrine.*devastator doctrine.*tactical doctrine/is,
+    "master tactician":/visible friendly.*within 9.*combat doctrine/is,
+    "thunderhawk insertion":/Declare Battle Formations step.*Gravis\/Phobos\/Tacticus/is,
+    "primarch of the xiii (aura)":/within 6.*Re-roll hit rolls of 1.*Re-roll wound rolls of 1/is,
+    "leader of astartes":/within 3.*Adeptus Astartes Infantry.*Lone Operative/is,
+    "strategium command":/deployed their armies.*redeploy up to three.*strategic reserves/is,
     "supreme commander":/must be your\s+WARLORD/i,
     "blessings of the omnissiah":/heals\s+D3\s+wounds/i,
     "bladeguard (once per turn, per unit)":/selected to fight.*enemy unit targets/is,
