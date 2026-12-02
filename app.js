@@ -411,8 +411,31 @@ function correctRuleStatTranslation(source,translated){
     const value=after||before;return `무적 방어 ${value}+ (InSv ${value}+)`;
   });
 }
+const reviewedRuleText={
+    "supreme commander":"이 모델을 아미에 편성했다면 반드시 이 모델을 워로드로 지정해야 합니다.",
+    "blessings of the omnissiah":"내 이동 단계에서 이 유닛이 이동을 시작하거나 마칠 때, 이 모델에서 3인치 이내에 있는 아군 아뎁투스 아스타르테스 차량 모델 하나를 선택할 수 있습니다. 선택한 차량 모델은 운드 D3을 회복합니다. 또한 다음 내 이동 단계가 시작될 때까지 그 차량 모델의 공격은 명중 굴림과 운드 굴림에 적용되는 수정치를 무시할 수 있습니다.",
+    "bladeguard (once per turn, per unit)":"전투 단계에 이 유닛이 싸우도록 선택되거나 적 유닛이 이 유닛을 공격 대상으로 선택했을 때, 다음 중 하나를 선택할 수 있습니다. 이 유닛의 근접 공격 명중 굴림에 +1을 더합니다. 또는 이 유닛을 대상으로 하는 공격의 명중 굴림에 -1을 적용합니다. 이 능력은 유닛당 턴마다 한 번 사용할 수 있습니다.",
+    "terminatus assault":"이 유닛은 돌격 굴림을 다시 굴릴 수 있습니다. 이 유닛이 돌격 이동을 마친 뒤, 이 유닛과 교전 중인 각 적 유닛은 배틀쇼크 굴림을 합니다. 해당 적 유닛이 인류제국 또는 카오스 유닛이 아니라면 그 굴림에 -1을 적용합니다.",
+    "teleport homer":"전투 시작 시 이 유닛의 텔레포트 호머 토큰 하나를 전장에 배치할 수 있습니다. 이 유닛을 신속 투입(Rapid Ingress) 스트라타젬의 대상으로 지정할 때 그 토큰을 사용할 수 있습니다. 사용하면 해당 스트라타젬의 CP 비용이 1 감소하지만, 이 유닛은 토큰에서 3인치 이내이면서 적 유닛에서 8인치 밖에 배치되어야 합니다. 그 후 토큰을 제거합니다. 적 유닛이 토큰에서 1인치 이내에서 이동을 마쳐도 토큰을 제거합니다.",
+    "death to the alien":"이 유닛이 공격할 때 다음 중 하나를 선택할 수 있습니다. 명중 굴림 결과 1을 다시 굴립니다. 또는 공격 대상에게 인류제국과 카오스 키워드가 모두 없다면 명중 굴림을 다시 굴립니다.",
+    "storm shield":"이 모델은 무적 방어 4+ (InSv 4+)를 가집니다.",
+    "total obliteration":"이 유닛의 원거리 공격은 피해 굴림을 다시 굴릴 수 있습니다.",
+    "flexible asset":"이 유닛이 전진 이동 또는 후퇴 이동을 하도록 선택되더라도, 그 이동 때문에 액션을 시작할 자격을 잃지 않습니다."
+};
 function translateRulesText(profileName,text="",identity={}){
   const key=textKey(profileName);
+  const reviewedSourceChecks={
+    "supreme commander":/must be your\s+WARLORD/i,
+    "blessings of the omnissiah":/heals\s+D3\s+wounds/i,
+    "bladeguard (once per turn, per unit)":/selected to fight.*enemy unit targets/is,
+    "terminatus assault":/re-roll charge rolls.*battle-shock roll/is,
+    "teleport homer":/Teleport Homer token.*Rapid Ingress/is,
+    "death to the alien":/re-roll hit rolls of 1.*IMPERIUM/is,
+    "storm shield":/4\+\s+InSv/i,
+    "total obliteration":/ranged attacks can re-roll damage rolls/i,
+    "flexible asset":/advance\/fall-back move.*start an action/is
+  };
+  if(reviewedRuleText[key]&&reviewedSourceChecks[key]?.test(text))return reviewedRuleText[key];
   const approvedById=approvedRuleTranslation(profileName,text,identity);if(approvedById)return correctRuleStatTranslation(text,approvedById);
   const approvedV2=v2RuleTranslations.get(ruleFeedKey(profileName,text));if(approvedV2)return correctRuleStatTranslation(text,approvedV2);
   const savedDraft=v2DraftRuleTranslations.get(ruleFeedKey(profileName,text));if(savedDraft)return correctRuleStatTranslation(text,savedDraft);
@@ -1372,7 +1395,7 @@ function renderTranslationReview(parsed,expanded=false){
     for(const profile of found.unit.profiles||[]){
       const source=(profile.characteristics||[]).find(c=>textKey(c.name)==="description")?.value||"";if(!source)continue;
       const key=ruleFeedKey(profile.name,source);if(seen.has(key))continue;seen.add(key);
-      const translated=translateRulesText(profile.name,source),residual=residualEnglishPhrases(translated),draft=v2DraftRuleTranslations.has(key);if(!residual.length&&!draft)continue;
+      const translated=translateRulesText(profile.name,source,{id:profile.id,file:found.unit.sourceFile,kind:/abilit/i.test(profile.typeName||"")?"ability":"profile"}),residual=residualEnglishPhrases(translated),draft=v2DraftRuleTranslations.has(key);if(!residual.length&&!draft)continue;
       candidates.push({key,unit:found.unit.nameKo||tr(found.unit.name),profile:profile.name,source,translated,residual,file:found.unit.sourceFile||"",id:profile.id||profile.name,faction:currentRosterMeta.faction||"",draft});
     }
   });

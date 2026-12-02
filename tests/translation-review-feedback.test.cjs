@@ -49,3 +49,13 @@ test('completed review keeps its result visible after rerender', () => {
   vm.runInContext(codeBetween('function renderTranslationReview(', 'let activeTranslationCandidates='),context);
   assert.match(context.renderTranslationReview({units:[]},true),/AI 초안 저장 완료/);
 });
+
+test('review uses the same profile identity as the datasheet', () => {
+  const context=vm.createContext({
+    findDataUnit:()=>({unit:{name:'Marneus Calgar',sourceFile:'adeptus-astartes',profiles:[{id:'rule-1',name:'Master Tactician',typeName:'Abilities',characteristics:[{name:'Description',value:'In your Movement phase, select a unit.'}]}]}}),
+    textKey:value=>String(value).toLowerCase(),ruleFeedKey:()=>"rule-1",translateRulesText:(_name,_source,identity)=>identity?.id==='rule-1'?'이동 단계에 유닛 하나를 선택합니다.':'In your Movement phase, select a unit.',
+    residualEnglishPhrases:text=>text.includes('In your')?['In your Movement phase']:[],v2DraftRuleTranslations:new Map(),tr:value=>value,escapeHtml:value=>value,metadataText:value=>value,currentRosterMeta:{faction:'Ultramarines'},translationReviewMessage:'',translationReviewError:false,translationReviewBusy:false
+  });
+  vm.runInContext(codeBetween('function renderTranslationReview(', 'let activeTranslationCandidates='),context);
+  assert.match(context.renderTranslationReview({units:[{rosterName:'Marneus Calgar'}]},true),/검수할 문장을 찾지 못했습니다/);
+});
