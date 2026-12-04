@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>40K 데이터시트 번역 도우미</title>
-  <link rel="stylesheet" href="styles.css?v=20261202-model-profiles-1">
+  <link rel="stylesheet" href="styles.css?v=20261204-roster-start-1">
   <link rel="stylesheet" href="app-loading.css?v=20261105-1">
   <link rel="stylesheet" href="datasheet-cards.css?v=20261107-3">
 </head>
@@ -27,9 +27,10 @@
       <button type="button" class="view-tab" data-view="stratagems">스트라타젬</button>
     </nav>
     <section id="roster-page" class="input-panel roster-page">
+      <div class="roster-start" aria-label="로스터 시작"><div><p class="eyebrow">ROSTER</p><h2>어떻게 시작할까요?</h2><p class="hint">직접 편성하거나 NewRecruit 편성표를 가져오세요.</p></div><div class="roster-start-actions"><button id="open-roster-builder" class="primary" type="button"><b>＋ 새 로스터 만들기</b><small>진영부터 선택해 직접 편성</small></button><button id="open-roster-import" type="button"><b>↧ 편성표 가져오기</b><small>NewRecruit 텍스트 붙여넣기</small></button><button id="open-saved-rosters" type="button"><b>▤ 저장된 로스터 열기</b><small>이 기기의 편성 목록으로 이동</small></button></div></div>
       <section class="roster-library" aria-label="저장된 로스터">
-        <div class="roster-library-heading"><div><b>저장된 로스터</b><small>이 기기에 저장</small></div><button id="open-roster-builder" class="primary" type="button">＋ 로스터 만들기</button></div>
-        <div class="roster-preset-save"><input id="roster-preset-name" type="text" maxlength="48" placeholder="로스터 이름 (예: 스페이스 마린 1000점)"><button id="save-roster-preset" class="quiet" type="button">현재 편성 저장</button></div>
+        <div class="roster-library-heading"><div><b>저장된 로스터</b><small>이 기기에 저장</small></div></div>
+        <div class="roster-preset-save" hidden><input id="roster-preset-name" type="text" maxlength="48" placeholder="로스터 이름 (예: 스페이스 마린 1000점)"><button id="save-roster-preset" class="quiet" type="button">현재 편성 저장</button></div>
         <div id="roster-saved-list" class="roster-saved-list"></div>
       </section>
       <p id="roster-preset-status" class="hint roster-status" role="status"></p>
@@ -111,7 +112,7 @@
   <script defer src="data-source-40kdc.js?v=20261128-1"></script>
   <script defer src="datasheet-images.generated.js?v=20261106-1"></script>
   <script defer src="datasheet-images.js?v=20261106-1"></script>
-  <script defer src="app.js?v=20261204-model-stats-1"></script>
+  <script defer src="app.js?v=20261204-roster-start-1"></script>
   <script defer src="roster-builder-ui.js?v=20261104-1"></script>
   <script defer src="roster-builder-official-ui.js?v=20261108-1"></script>
 </body>
