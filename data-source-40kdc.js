@@ -10,7 +10,7 @@
     has(slug, file) { return Object.prototype.hasOwnProperty.call(snapshot?.catalogue?.[slug] || {}, file); },
     get(slug, file) { return snapshot?.catalogue?.[slug]?.[file] || null; },
     abilities(unitId) { return snapshot?.abilitiesByUnitId?.[unitId] || []; },
-    version() { return snapshot ? `40kdc ${snapshot.catalogueVersion} · Wahapedia ${snapshot.wahapediaUpdate}` : ''; },
+    version() { return snapshot ? `40kdc ${snapshot.catalogueVersion} · Wahapedia ${snapshot.wahapediaUpdate}${snapshot.officialPointsUpdate ? ` · 공식 포인트·정오표 ${snapshot.officialPointsUpdate}` : ""}` : ''; },
   };
   global.WarhammerFortykdcSource = source;
   if (typeof module !== 'undefined' && module.exports) module.exports = source;
