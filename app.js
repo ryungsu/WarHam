@@ -37,7 +37,7 @@ const translations = new Map([
   ["Twin heavy bolter", "트윈 헤비 볼터"], ["Twin Icarus ironhail heavy stubber", "트윈 이카루스 아이언헤일 헤비 스터버"], ["Bolt rifle", "볼트 라이플"], ["Boltgun", "볼트건"],
   ["Titus","티투스"],["Infantry","인팬트리"],["Character","캐릭터"],["Epic Hero","에픽 히어로"],["Imperium","인류제국"],["Tacticus","택티쿠스"],["Grenades","그레네이드"],["Captain","캡틴"],["Faction","진영"],["Leader","지휘관"],["Feel No Pain","고통 경감"]
 ]);
-const statTranslations = new Map([["M","이동"],["T","내구"],["Sv","방어"],["W","운드"],["LD","리더십"],["OC","목표 장악"],["InSv","무적 방어"],["Range","사거리"],["A","공격 횟수"],["BS","탄도 기술"],["WS","무기 기술"],["S","힘"],["AP","관통력"],["D","피해"],["Keywords","특수 규칙"],["Description","설명"],["Abilities","능력"]]);
+const statTranslations = new Map([["M","이동"],["T","내구(T)"],["Sv","방어"],["W","운드"],["LD","리더십"],["OC","목표 장악"],["InSv","무적 방어"],["Range","사거리"],["A","공격 횟수"],["BS","탄도 기술"],["WS","무기 기술"],["S","위력(S)"],["AP","관통력"],["D","피해"],["Keywords","특수 규칙"],["Description","설명"],["Abilities","능력"]]);
 const profileTypeTranslations = new Map([["Unit","유닛 능력치"],["Model","모델 능력치"],["Ranged Weapons","원거리 무기"],["Melee Weapons","근접 무기"],["Abilities","능력"],["Wargear","장비"]]);
 const abilityTranslations = new Map([
   ["Press the Attack","공세"], ["Honour of Ultramar","울트라마르의 명예"], ["Leader","지휘관"], ["Support","지원"], ["Deep Strike","심층 강습"],
@@ -404,6 +404,11 @@ function bilingualLabel(s=""){const ko=translateTerms(s);return ko!==s?`${ko} ($
 function correctRuleStatTranslation(source,translated){
   const original=String(source||""),invulnerable=original.match(/\b(\d+)\+\s*InSv\b/i);
   let result=String(translated||"");
+  if(result!==original){
+    result=result.replace(/운드 굴림/g,"상처 굴림(W)");
+    if(/\bwound rolls?\b/i.test(original)&&!/\bhit rolls?\b/i.test(original))result=result.replace(/타격 굴림/g,"상처 굴림(W)");
+    result=result.replace(/\bS가/g,"위력(S)이").replace(/\bS(?=를|이|에|\s*\+\d)/g,"위력(S)").replace(/\bT(?=가|를|이|에|\s*\+\d)/g,"내구(T)");
+  }
   if(invulnerable){const value=invulnerable[1],incorrect=new RegExp(`${value}\\+\\s*방어력`,"g");result=result.replace(incorrect,`무적 방어 ${value}+`);}
   if(!/\bInSv\b|invulnerable save/i.test(original))return result;
   return result.replace(/무적 방어\s*(\d+)\+|(\d+)\+\s*무적 방어/g,(label,after,before,offset,full)=>{
@@ -455,7 +460,7 @@ function translateRulesText(profileName,text="",identity={}){
     "close-quarters firestorm":/attacks that target an enemy unit within 9.*have \+1 S/is,
     "overlapping destruction":/Shooting phase.*select one enemy unit.*Heavy Bolter weapons.*\[Blast 1\]/is
   };
-  if(reviewedRuleText[key]&&reviewedSourceChecks[key]?.test(text))return reviewedRuleText[key];
+  if(reviewedRuleText[key]&&reviewedSourceChecks[key]?.test(text))return correctRuleStatTranslation(text,reviewedRuleText[key]);
   const approvedById=approvedRuleTranslation(profileName,text,identity);if(approvedById)return correctRuleStatTranslation(text,approvedById);
   const approvedV2=v2RuleTranslations.get(ruleFeedKey(profileName,text));if(approvedV2)return correctRuleStatTranslation(text,approvedV2);
   const savedDraft=v2DraftRuleTranslations.get(ruleFeedKey(profileName,text));if(savedDraft)return correctRuleStatTranslation(text,savedDraft);
@@ -1312,7 +1317,7 @@ function rosterModelStatProfiles(rosterUnit,dataUnit,profiles){
   }
   return [...rows.values()];
 }
-function renderProfiles(profiles,modelCount=1,rosterUnit={},unitIndex=0,dataUnit={},attackBuffs=[],detachmentAbilityHtml=""){
+function renderProfiles(profiles,modelCount=1,rosterUnit={},unitIndex=0,dataUnit={},attackBuffs=[],detachmentAbilityHtml="",enhancementHtml=""){
   if(!profiles?.length)return '<p class="meta">이 항목에 표시할 프로필이 없습니다.</p>';
   const matchedEnhancements=(rosterUnit.enhancements||[]).map(rosterEnhancementMatch).filter(Boolean);profiles=applyEnhancementWeaponEffects(applyEnhancementUnitEffects(profiles,matchedEnhancements),matchedEnhancements);
   const summaryStatNames=new Set(["M","Move","T","Toughness","Sv","SV","Save","W","Wounds","LD","Leadership","OC","Objective Control","InSv","InvSv","Invulnerable Save"]),summaryProfile=profiles.find(p=>["unit","model"].includes((p.typeName||"").toLowerCase())&&(p.characteristics||[]).some(c=>summaryStatNames.has(c.name))),modelStatRows=rosterModelStatProfiles(rosterUnit,dataUnit,profiles),gearText=normalizeLoadoutText([rosterUnit.equipment||"",...(rosterUnit.equipmentLines||[])].join(" ")),weapons=profiles.filter(p=>/weapon/i.test(p.typeName||"")),wargear=equippedWargearProfiles(rosterUnit,profiles,modelCount),others=profiles.filter(p=>!/weapon/i.test(p.typeName||"")&&!wargear.some(item=>item.profile===p)&&!modelStatRows.some(row=>row.profile===p)&&(p!==summaryProfile||Boolean(DatasheetImages.modelPhoto(dataUnit,p)))),equipped=weapons.filter(p=>weaponLoadoutAssignments(p,rosterUnit,modelCount,weapons).length||(!rosterUnit.modelLoadouts?.length&&weaponIsEquipped(p,gearText,weapons))),equippedSet=new Set(equipped),showOptionsInitially=!equipped.length,unmatched=unmatchedRosterWeapons(rosterUnit,weapons.concat(wargear.map(item=>item.profile)),profiles);
@@ -1345,7 +1350,7 @@ function renderProfiles(profiles,modelCount=1,rosterUnit={},unitIndex=0,dataUnit
   const abilityProfiles=others.filter(p=>(p.typeName||"").toLowerCase().includes("abilit")||(p.characteristics||[]).some(c=>c.name==="Description"));
   const otherProfiles=others.filter(p=>!abilityProfiles.includes(p));
   const abilityHtml=abilityProfiles.map(renderOther).join('');
-  return `<div class="profile-list"><section class="unit-ability-section"><div class="unit-ability-heading"><div><small>UNIT RULES</small><h4>특수 능력${abilityProfiles.length?` <span>${abilityProfiles.length}개</span>`:""}</h4></div><button type="button" class="unit-stratagem-button" data-unit-stratagems="${unitIndex}" aria-label="이 유닛의 스트라타젬 보기">스잼 보기</button></div>${abilityHtml||!detachmentAbilityHtml?abilityHtml||'<p class="unit-ability-empty">연결된 유닛 고유 능력이 없습니다.</p>':""}${detachmentAbilityHtml}</section>${modelStatHtml}${weaponHtml}${otherProfiles.map(renderOther).join('')}</div>`;
+  return `<div class="profile-list"><section class="unit-ability-section"><div class="unit-ability-heading"><div><small>UNIT RULES</small><h4>특수 능력${abilityProfiles.length?` <span>${abilityProfiles.length}개</span>`:""}</h4></div><button type="button" class="unit-stratagem-button" data-unit-stratagems="${unitIndex}" aria-label="이 유닛의 스트라타젬 보기">스잼 보기</button></div>${abilityHtml||!detachmentAbilityHtml?abilityHtml||'<p class="unit-ability-empty">연결된 유닛 고유 능력이 없습니다.</p>':""}${detachmentAbilityHtml}${enhancementHtml}</section>${modelStatHtml}${weaponHtml}${otherProfiles.map(renderOther).join('')}</div>`;
 }
 function metadataText(value=""){return String(value).replace(/<[^>]*>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/\s+/g," ").trim();}
 function unitRuleEffects(unit){
@@ -1585,7 +1590,7 @@ function renderUnitCardDetail(parsed,index,dataUnit,attachmentParents){
   const ruleMeta={...parsed.meta,rosterUnits:parsed.units};
   const related=dataUnit.abilities?.filter(ability=>ruleAppliesToRoster(ability,ruleMeta,dataUnit))||[];
   const attackBuffs=rosterUnitAttackBuffs(parsed.units,attachmentParents,index,ruleMeta);
-  return `${renderProfiles(dataUnit.profiles,unit.count,profileUnit,index,dataUnit,attackBuffs,renderUnitDetachmentAbilities(dataUnit,ruleMeta))}${renderRuleEffectSummary(dataUnit)}${renderRosterEnhancements(unit,dataUnit)}${related.length?`<p class="equip"><b>관련 규칙</b> ${related.map(ability=>renderKeywordButton(ability.name)).join(" · ")}</p>`:""}${dataUnit.keywords?.length?`<p class="equip"><b>키워드</b> ${dataUnit.keywords.map(renderKeywordButton).join(" · ")}</p>`:""}${dataUnit.note?`<p class="meta">${escapeHtml(dataUnit.note)}</p>`:""}<div class="meta">${escapeHtml(dataUnit.edition)} · ${dataUnit.dataSource==="40kdc-data"?"40kdc 보조 데이터":"BSData"} ${escapeHtml(dataUnit.sourceFile||"")} · ${escapeHtml(db.sourceVersion||"버전 미지정")}</div>`;
+  return `${renderProfiles(dataUnit.profiles,unit.count,profileUnit,index,dataUnit,attackBuffs,renderUnitDetachmentAbilities(dataUnit,ruleMeta),renderRosterEnhancements(unit,dataUnit))}${renderRuleEffectSummary(dataUnit)}${related.length?`<p class="equip"><b>관련 규칙</b> ${related.map(ability=>renderKeywordButton(ability.name)).join(" · ")}</p>`:""}${dataUnit.keywords?.length?`<p class="equip"><b>키워드</b> ${dataUnit.keywords.map(renderKeywordButton).join(" · ")}</p>`:""}${dataUnit.note?`<p class="meta">${escapeHtml(dataUnit.note)}</p>`:""}<div class="meta">${escapeHtml(dataUnit.edition)} · ${dataUnit.dataSource==="40kdc-data"?"40kdc 보조 데이터":"BSData"} ${escapeHtml(dataUnit.sourceFile||"")} · ${escapeHtml(db.sourceVersion||"버전 미지정")}</div>`;
 }
 function fillUnitCardDetail(body,index,parsed,attachmentParents){
   if(!body||body.hasChildNodes())return;
