@@ -10,7 +10,15 @@
     {
       "id": "129d-2da5-66f3-f4ec",
       "name": "Aggressor Squad",
-      "photo": null
+      "photo": {
+        "url": "https://carddynasty.ca/cdn/shop/files/292_37d6aa25-664f-42e2-9994-56d84a3a31de.png?v=1781021407&width=1445",
+        "source": "https://carddynasty.ca/products/warhammer-40k-space-marines-primaris-aggressor-squad",
+        "localPath": "images/datasheets/by-id/129d-2da5-66f3-f4ec.jpg",
+        "cutoutPath": "images/datasheets/by-id/129d-2da5-66f3-f4ec-cutout.png",
+        "sha256": "6db4cb8dd51a63e99bd823f0db9aebdc0444e89038166126466f050f32511bd0",
+        "bytes": 141473,
+        "contentType": "image/jpeg"
+      }
     },
     {
       "id": "6562-d718-b8e0-c457",
@@ -35,7 +43,14 @@
     {
       "id": "c6e9-c0c8-5f13-5771",
       "name": "Apothecary Biologis",
-      "photo": null
+      "photo": {
+        "url": "https://assets.warhammer-community.com/articles/cba1ac7f-5da3-48ab-b7f6-647acd55c762/vhgz0xhamyjqkuh6.jpg",
+        "source": "https://www.warhammer-community.com/en-gb/articles/Zp4FHXj6/the-space-marines-of-leviathan-can-the-1st-company-hold-back-the-horde/",
+        "localPath": "images/datasheets/by-id/c6e9-c0c8-5f13-5771.jpg",
+        "sha256": "435aeab9c0b6e35868968f00aa6c08dd09985dc3914fa2bb4810beebebc77e42",
+        "bytes": 211455,
+        "contentType": "image/jpeg"
+      }
     },
     {
       "id": "449f-a74d-e85a-2684",
@@ -130,7 +145,14 @@
     {
       "id": "7044-bf1-f949-c32d",
       "name": "Bladeguard Veteran Squad",
-      "photo": null
+      "photo": {
+        "url": "https://assets.warhammer-community.com/img/gallery/all/kfcwyavdgzcdnen9.jpg?format=webp&width=2560",
+        "source": "https://www.warhammer-community.com/en-gb/articles/eibgcshy/unboxing-the-new-bladeguard-veterans/",
+        "localPath": "images/datasheets/by-id/7044-bf1-f949-c32d.webp",
+        "sha256": "cfea28ed7b30caf42ad6289b9bc45f1de03e409ee4bef920e00207210d3ad5c1",
+        "bytes": 140392,
+        "contentType": "image/webp"
+      }
     },
     {
       "id": "1c00-9398-b9e7-446a",
@@ -369,17 +391,38 @@
     {
       "id": "c570-c6ba-c9dc-5a44",
       "name": "Eradicator Squad",
-      "photo": null
+      "photo": {
+        "url": "https://assets.warhammer-community.com/articles/ddc0590e-ef16-4141-9fbc-57f7f1c793a2/skmuhktjnbbltuwm.jpg",
+        "source": "https://www.warhammer-community.com/en-gb/articles/YhdvXK1t/the-codex-show/",
+        "localPath": "images/datasheets/by-id/c570-c6ba-c9dc-5a44.jpg",
+        "sha256": "34a4572259c1063d128da88e3a1ecce704b24b5272051a40790db44fcaa40614",
+        "bytes": 36473,
+        "contentType": "image/jpeg"
+      }
     },
     {
       "id": "3bc7-8328-a080-3958",
       "name": "Eradicator Squad with Heavy Bolters",
-      "photo": null
+      "photo": {
+        "url": "https://assets.warhammer-community.com/img/carouselc1-tbkdwx5uca.png?format=webp&width=2560",
+        "source": "https://www.warhammer-community.com/en-gb/articles/kunoahk1/warhammer-40000-armageddon-unboxing-the-space-marines/",
+        "localPath": "images/datasheets/by-id/3bc7-8328-a080-3958.webp",
+        "sha256": "3001202c38e52dc906e73ac57b1d5c99cd953d28dee8a8bc060f90dbede3aada",
+        "bytes": 124490,
+        "contentType": "image/webp"
+      }
     },
     {
       "id": "c570-c6ba-c9dc-5a44",
       "name": "Eradicator Squad with Melta Rifles",
-      "photo": null
+      "photo": {
+        "url": "https://assets.warhammer-community.com/articles/ddc0590e-ef16-4141-9fbc-57f7f1c793a2/skmuhktjnbbltuwm.jpg",
+        "source": "https://www.warhammer-community.com/en-gb/articles/YhdvXK1t/the-codex-show/",
+        "localPath": "images/datasheets/by-id/c570-c6ba-c9dc-5a44.jpg",
+        "sha256": "34a4572259c1063d128da88e3a1ecce704b24b5272051a40790db44fcaa40614",
+        "bytes": 36473,
+        "contentType": "image/jpeg"
+      }
     },
     {
       "id": "dc83-f2ef-802a-5662",
@@ -429,7 +472,14 @@
     {
       "id": "7324-e591-939b-b675",
       "name": "Heavy Intercessor Squad",
-      "photo": null
+      "photo": {
+        "url": "https://assets.warhammer-community.com/articles/60628fab-8cc0-4d8a-af66-a995f19bc198/ci1p3nfpg6ymcphd.jpg",
+        "source": "https://www.warhammer-community.com/en-gb/articles/2u4kOYKl/more-toughness-more-wounds-bigger-guns-heavy-intercessors-have-it-all/",
+        "localPath": "images/datasheets/by-id/7324-e591-939b-b675.jpg",
+        "sha256": "c88b2b6a5e707c51e1f62b5cf4469eefec1b5b7673bae86a2016fbaa11816641",
+        "bytes": 165863,
+        "contentType": "image/jpeg"
+      }
     },
     {
       "id": "7102-b3a4-9bfc-1b84",
@@ -454,7 +504,14 @@
     {
       "id": "3e14-2a-d358-6ada",
       "name": "Inceptor Squad",
-      "photo": null
+      "photo": {
+        "url": "https://hammerhouse.com.sg/cdn/shop/products/space-marines-primaris-inceptors-space-marines-games-workshop-221007_580x.jpg?v=1772520540",
+        "source": "https://hammerhouse.com.sg/products/space-marines-primaris-inceptors",
+        "localPath": "images/datasheets/by-id/3e14-2a-d358-6ada.jpg",
+        "sha256": "7424c3ebecc3e55964863fa402bd9b811b643ef2d22707997a9c7f188ebd64a2",
+        "bytes": 54837,
+        "contentType": "image/jpeg"
+      }
     },
     {
       "id": "527c-120e-9e4e-9bfe",
@@ -589,7 +646,14 @@
     {
       "id": "78eb-9334-f5c0-6095",
       "name": "Librarian",
-      "photo": null
+      "photo": {
+        "url": "https://assets.warhammer-community.com/img/image4-01-05-xwcmodeq0r.jpg?format=webp&width=2560",
+        "source": "https://www.warhammer-community.com/en-gb/articles/kunoahk1/warhammer-40000-armageddon-unboxing-the-space-marines/",
+        "localPath": "images/datasheets/by-id/78eb-9334-f5c0-6095.webp",
+        "sha256": "847cb525f0185e0c076f86f499bd8fe1e2ebb56da9c35f8edc467019e3c24ee5",
+        "bytes": 174230,
+        "contentType": "image/webp"
+      }
     },
     {
       "id": "137c-2add-1a51-ee96",
@@ -599,7 +663,14 @@
     {
       "id": "2468-24f5-ad9b-8388",
       "name": "Librarian in Terminator Armour",
-      "photo": null
+      "photo": {
+        "url": "https://assets.warhammer-community.com/articles/cba1ac7f-5da3-48ab-b7f6-647acd55c762/dscym9cnmsuv7yev.jpg",
+        "source": "https://www.warhammer-community.com/en-gb/articles/Zp4FHXj6/the-space-marines-of-leviathan-can-the-1st-company-hold-back-the-horde/",
+        "localPath": "images/datasheets/by-id/2468-24f5-ad9b-8388.jpg",
+        "sha256": "4d9f2b5ef4729a59ba07f0327a5edf2f23536130d97da3dd108f1e044d6d7847",
+        "bytes": 329899,
+        "contentType": "image/jpeg"
+      }
     },
     {
       "id": "1039-4a94-c791-9e1d",
@@ -651,17 +722,38 @@
     {
       "id": "5380-5757-2c46-31cc",
       "name": "Marneus Calgar",
-      "photo": null
+      "photo": {
+        "url": "https://legacydistribution.it/cdn/shop/files/99120101243_MarneusCalgar01.webp?v=1709213539",
+        "source": "https://legacydistribution.it/products/marneus-calgar-maestro-capitolare-degli-ultramarines",
+        "localPath": "images/datasheets/by-id/5380-5757-2c46-31cc.jpg",
+        "sha256": "c4edf98043ffc02bd337ba4a8ada438359eff4ba667a914c0410f009d4246e22",
+        "bytes": 144656,
+        "contentType": "image/jpeg"
+      }
     },
     {
       "id": "a136-76f7-34d1-8035",
       "name": "Marneus Calgar",
-      "photo": null
+      "photo": {
+        "url": "https://assets.warhammer-community.com/img/40k_umkits-sep14-calgarwhite-dpynpeqhin.jpg?format=webp&width=2560",
+        "source": "https://www.warhammer-community.com/en-gb/articles/ujwr1rgf/marneus-calgar-and-new-ultramarines-prepare-to-defend-ultramar/",
+        "localPath": "images/datasheets/by-id/a136-76f7-34d1-8035.webp",
+        "sha256": "7175dcf4e9785599b4ca17e47501dcb818a24083929ca662b0da433a257964ea",
+        "bytes": 164406,
+        "contentType": "image/webp"
+      }
     },
     {
       "id": "a136-76f7-34d1-8035",
       "name": "Marneus Calgar in Armour of Antilochus",
-      "photo": null
+      "photo": {
+        "url": "https://assets.warhammer-community.com/img/40k_umkits-sep14-calgarwhite-dpynpeqhin.jpg?format=webp&width=2560",
+        "source": "https://www.warhammer-community.com/en-gb/articles/ujwr1rgf/marneus-calgar-and-new-ultramarines-prepare-to-defend-ultramar/",
+        "localPath": "images/datasheets/by-id/a136-76f7-34d1-8035.webp",
+        "sha256": "7175dcf4e9785599b4ca17e47501dcb818a24083929ca662b0da433a257964ea",
+        "bytes": 164406,
+        "contentType": "image/webp"
+      }
     },
     {
       "id": "525c-7e0-b0de-8a6f",
@@ -711,7 +803,14 @@
     {
       "id": "1d94-b3c8-9205-827e",
       "name": "Redemptor Dreadnought",
-      "photo": null
+      "photo": {
+        "url": "https://www.manalounge.ca/cdn/shop/products/99120101191_RedemptorDreadnought01_1_1024x.jpg?v=1750913986",
+        "source": "https://www.manalounge.ca/products/primaris-redemptor-dreadnought",
+        "localPath": "images/datasheets/by-id/1d94-b3c8-9205-827e.jpg",
+        "sha256": "32ed2a583b804447ac827f0a9b076b4e9b64f51fe289dd63d968cb5f1fb79870",
+        "bytes": 145549,
+        "contentType": "image/jpeg"
+      }
     },
     {
       "id": "a7ae-e495-683b-7c90",
@@ -864,7 +963,14 @@
     {
       "id": "e671-cd3a-2b03-3954",
       "name": "Techmarine",
-      "photo": null
+      "photo": {
+        "url": "https://assets.warhammer-community.com/img/gallery/all/xjazcuajxjpawlp9.jpg?format=webp&width=2560",
+        "source": "https://www.warhammer-community.com/en-gb/articles/pZJ4w5hQ/taking-command-of-your-chapter/",
+        "localPath": "images/datasheets/by-id/e671-cd3a-2b03-3954.webp",
+        "sha256": "2560694d94abfce44ccaf4cffdbc4a1d61351a004e9f0028a62f67198027d298",
+        "bytes": 134906,
+        "contentType": "image/webp"
+      }
     },
     {
       "id": "33e2-3ddf-7063-df9e",
