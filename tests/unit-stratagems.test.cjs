@@ -125,3 +125,24 @@ test('roster-selected detachment ability remains visible on chapter units', () =
   assert.match(html, /Adaptive Tactics/);
   assert.match(html, /ADEPTUS ASTARTES units can use this ability/);
 });
+
+test('unit stratagem dialog shows shared summary icons before expanding', () => {
+  const first=source.indexOf('function renderUnitStratagemItem(');
+  const last=source.indexOf('function showUnitStratagems(',first);
+  assert.ok(first>=0&&last>first);
+  const scope={
+    escapeHtml:value=>String(value),
+    stratagemDisplayName:item=>item.name,
+    stratagemSummaryIcons:()=>'<span class="stratagem-key-icon">돌격</span>',
+    stratagemFieldText:(item,field)=>item[field]||'',
+    renderStratagemField:()=>''
+  };
+  vm.createContext(scope);
+  vm.runInContext(source.slice(first,last),scope);
+  const html=scope.renderUnitStratagemItem({name:'Crushing Impact',cp:1});
+  const summary=html.slice(html.indexOf('<summary>'),html.indexOf('</summary>'));
+  assert.match(summary,/Crushing Impact/);
+  assert.match(summary,/1 CP/);
+  assert.match(summary,/unit-stratagem-icons[^>]*><span class="stratagem-key-icon">돌격/);
+  assert.equal((html.match(/class="stratagem-key-icon"/g)||[]).length,1);
+});

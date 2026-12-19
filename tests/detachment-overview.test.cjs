@@ -121,3 +121,27 @@ test('keyword roster matches combine attached units and ignore partial keyword n
   assert.equal(result.matches[0].unit.rosterName,'Scout Squad');
   assert.equal(result.matches[0].sources[0],'Lieutenant');
 });
+
+test('data overview shows stratagem summary icons before expanding a row', () => {
+  const context=vm.createContext({
+    stratagemDisplayName:item=>item.name,
+    stratagemEnglishSubtitle:()=>'',
+    stratagemFieldText:(item,field)=>item[field]||'',
+    externalRuleText:value=>value,
+    translateTerms:value=>value,
+    escapeHtml:value=>String(value),
+    stratagemSummaryIcons:()=>'<span class="stratagem-key-icon">이동</span>',
+    renderStratagemField:()=>'',
+    renderStratagemOriginal:()=>''
+  });
+  const start=source.indexOf('function renderDataOverviewStratagemRows(');
+  const end=source.indexOf('function renderDataOverviewRuleGroup(',start);
+  assert.ok(start>=0&&end>start);
+  vm.runInContext(source.slice(start,end),context);
+  const html=context.renderDataOverviewStratagemRows([{name:'Test Stratagem',cp:1,when:'Movement phase'}]);
+  const summary=html.slice(html.indexOf('<summary>'),html.indexOf('</summary>'));
+  assert.match(summary,/Test Stratagem/);
+  assert.match(summary,/1 CP/);
+  assert.match(summary,/data-overview-stratagem-icons[^>]*><span class="stratagem-key-icon">이동/);
+  assert.equal((html.match(/class="stratagem-key-icon"/g)||[]).length,1);
+});

@@ -881,7 +881,7 @@ body{background-image:radial-gradient(ellipse at 80% 0%,rgba(var(--faction-accen
 .toast-roster-matches li+li{margin-top:4px}
 .toast-roster-matches small{display:block;margin-top:6px;color:var(--muted);font-size:11px}
 .data-overview-stratagem{border-top:1px solid var(--line)}
-.data-overview-stratagem>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 2px;cursor:pointer;list-style:none}
+.data-overview-stratagem>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;min-height:52px;padding:8px 2px;cursor:pointer;list-style:none}
 .data-overview-stratagem .stratagem-title{min-width:0}
 .data-overview-stratagem .stratagem-title strong{color:var(--text);font-size:14px}
 .data-overview-stratagem .stratagem-title small{color:var(--muted);font-size:11px;font-weight:400;overflow-wrap:anywhere}
@@ -891,7 +891,7 @@ body{background-image:radial-gradient(ellipse at 80% 0%,rgba(var(--faction-accen
 .data-stratagem-cost small{color:var(--muted);font-size:10px}
 .data-overview-stratagem-body{padding:3px 2px 12px;font-size:13px;line-height:1.55}
 .data-overview-stratagem-body p{margin:8px 0;overflow-wrap:anywhere}
-.data-overview-stratagem-icons{display:flex;flex-wrap:wrap;gap:5px;margin:3px 0 10px}
+.data-overview-stratagem-icons{display:flex;grid-column:1/-1;flex-wrap:wrap;justify-content:flex-end;gap:5px;min-width:0}
 @media(max-width:600px){.data-detachment-overview{padding:10px}.data-overview-heading{align-items:flex-start}.data-overview-heading h2{font-size:17px}.data-overview-heading button{padding:6px 8px;font-size:11px}.data-overview-stratagem>summary{gap:7px}}
 /* Mobile refinement: preserve the existing tabs and interactions. */
 .active-roster-line{display:flex;align-items:center;gap:7px;min-width:0;margin:8px 0 0;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);font-size:11px;line-height:1.25}
@@ -956,6 +956,10 @@ body{background-image:radial-gradient(ellipse at 80% 0%,rgba(var(--faction-accen
 .unit-stratagem-dialog{width:min(560px,calc(100vw - 24px));max-height:min(82dvh,760px);overflow:auto}.unit-stratagem-note{color:#b7c5c0;font-size:12px;line-height:1.5}
 .unit-stratagem-item{margin:8px 0;border:1px solid #59728b;border-radius:9px;background:#1b2733;overflow:hidden}.unit-stratagem-item summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;cursor:pointer;list-style:none}.unit-stratagem-item summary::-webkit-details-marker{display:none}.unit-stratagem-item summary strong{display:block;color:#d6e9fb}.unit-stratagem-item summary small{display:block;color:#aab9c7;font-size:11px}.unit-stratagem-item summary>b{white-space:nowrap;color:#d7e9a7}.unit-stratagem-item>div{padding:4px 12px 12px;border-top:1px solid #59728b;font-size:13px;line-height:1.6}
 .unit-stratagem-common{margin-top:13px;border-top:1px solid #4e6578}.unit-stratagem-common>summary{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;color:#b7cfe4;font-weight:700;cursor:pointer}.unit-stratagem-common>summary small{color:#9eb4c6;font-weight:500}
+.unit-stratagem-item>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+.unit-stratagem-item .unit-stratagem-title{min-width:0;overflow-wrap:anywhere}
+.unit-stratagem-icons{display:flex;grid-column:1/-1;flex-wrap:wrap;justify-content:flex-end;gap:5px;min-width:0}
+.unit-stratagem-icons .stratagem-key-icon{pointer-events:none}
 @media(max-width:600px){.unit-ability-section{padding:11px;margin-bottom:14px}.unit-stratagem-dialog{max-height:85dvh}.unit-stratagem-button{min-height:40px}}
 
 /* Weapon keywords are combat decisions, so keep them visually distinct from the stat grid. */
