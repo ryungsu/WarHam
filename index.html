@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>40K 데이터시트 번역 도우미</title>
-  <link rel="stylesheet" href="styles.css?v=20261212-weapon-keywords-2">
+  <link rel="stylesheet" href="styles.css?v=20261219-land-speeder-2">
   <link rel="stylesheet" href="app-loading.css?v=20261105-1">
   <link rel="stylesheet" href="datasheet-cards.css?v=20261107-3">
 </head>
@@ -26,10 +26,12 @@
       <button type="button" class="view-tab" data-view="game">미션</button>
       <button type="button" class="view-tab" data-view="stratagems">스트라타젬</button>
     </nav>
+    <div id="active-roster-line" class="active-roster-line" hidden></div>
     <section id="roster-page" class="input-panel roster-page">
+      <div class="roster-start" aria-label="로스터 시작"><div><p class="eyebrow">ROSTER</p><h2>어떻게 시작할까요?</h2><p class="hint">직접 편성하거나 NewRecruit 편성표를 가져오세요.</p></div><div class="roster-start-actions"><button id="open-roster-builder" class="primary" type="button"><b>＋ 새 로스터 만들기</b><small>진영부터 선택해 직접 편성</small></button><button id="open-roster-import" type="button"><b>↧ 편성표 가져오기</b><small>NewRecruit 텍스트 붙여넣기</small></button><button id="open-saved-rosters" type="button"><b>▤ 저장된 로스터 열기</b><small>이 기기의 편성 목록으로 이동</small></button></div></div>
       <section class="roster-library" aria-label="저장된 로스터">
-        <div class="roster-library-heading"><div><b>저장된 로스터</b><small>이 기기에 저장</small></div><button id="open-roster-builder" class="primary" type="button">＋ 로스터 만들기</button></div>
-        <div class="roster-preset-save"><input id="roster-preset-name" type="text" maxlength="48" placeholder="로스터 이름 (예: 스페이스 마린 1000점)"><button id="save-roster-preset" class="quiet" type="button">현재 편성 저장</button></div>
+        <div class="roster-library-heading"><div><b>저장된 로스터</b><small>이 기기에 저장</small></div></div>
+        <div class="roster-preset-save" hidden><input id="roster-preset-name" type="text" maxlength="48" placeholder="로스터 이름 (예: 스페이스 마린 1000점)"><button id="save-roster-preset" class="quiet" type="button">현재 편성 저장</button></div>
         <div id="roster-saved-list" class="roster-saved-list"></div>
       </section>
       <p id="roster-preset-status" class="hint roster-status" role="status"></p>
@@ -50,10 +52,10 @@
       <details id="roster-builder" class="roster-builder">
         <summary>직접 로스터 만들기 <small>진영 → 디테치먼트 → 유닛 순서로 편성</small></summary>
         <div class="roster-builder-content">
-          <div class="roster-builder-fields"><label>진영<select id="builder-faction"><option value="">진영 선택</option></select></label><label>전장 규모<select id="builder-limit"><option value="500">500점 · 1 DP</option><option value="1000" selected>1000점 · 2 DP</option><option value="1500">1500점 · 3 DP</option><option value="2000">2000점 · 4 DP</option></select></label><button id="builder-load-faction" class="primary" type="button" disabled>진영 자료 불러오기</button></div>
+          <div class="roster-builder-fields"><label>진영<select id="builder-faction"><option value="">진영 선택</option></select></label><label>전장 규모<select id="builder-limit"><option value="1000" selected>1000점 · 2 DP</option><option value="2000">2000점 · 3 DP</option></select></label><button id="builder-load-faction" class="primary" type="button" disabled>진영 자료 불러오기</button></div>
           <p id="builder-data-status" class="hint" role="status">진영과 전장 규모를 선택한 뒤 자료 불러오기를 누르세요.</p>
-          <section id="builder-detachment-step" class="builder-step" hidden><div class="builder-step-heading"><div><b>1 · 디테치먼트 선택</b><small>전장 규모의 DP 한도 안에서 여러 디테치먼트를 고를 수 있습니다.</small></div></div><div id="builder-detachment-list" class="builder-detachment-list"></div><label id="builder-detachment-manual-wrap" class="builder-manual-detachment" hidden>목록에 없으면 직접 입력<input id="builder-detachment-manual" type="text" placeholder="디테치먼트 이름"></label><div id="builder-detachment-description" class="builder-detachment-description" hidden></div></section>
-          <section id="builder-unit-step" class="builder-step" hidden><div class="builder-step-heading"><div><b>2 · 유닛 추가</b><small>역할별 ＋로 유닛을 채용하고, 편성 항목을 눌러 유닛 관리 화면을 여세요.</small></div></div><div class="builder-workspace"><section class="builder-catalog-pane"><div class="builder-pane-heading"><b>유닛 선택</b><span id="builder-unit-count"></span></div><div class="builder-unit-filters"><input id="builder-unit-search" type="search" placeholder="유닛 이름 또는 키워드 검색" autocomplete="off"><select id="builder-unit-category" aria-label="유닛 역할 필터"><option value="all">모든 역할</option><option value="epicHero">에픽 히어로</option><option value="character">캐릭터</option><option value="battleline">전열</option><option value="transport">전용 수송</option><option value="infantry">보병</option><option value="mounted">기승</option><option value="vehicle">차량</option><option value="monster">몬스터</option><option value="beast">야수</option><option value="swarm">군집</option><option value="aircraft">항공기</option><option value="fortification">요새화</option><option value="other">기타 데이터시트</option></select></div><div id="builder-unit-catalog" class="builder-unit-catalog"></div></section><section class="builder-roster-pane"><div class="builder-pane-heading"><b>채용한 유닛</b><span id="builder-roster-count">0개</span></div><div id="builder-unit-list" class="roster-builder-list"></div></section></div><section id="builder-unit-detail" class="builder-unit-detail" hidden></section></section>
+          <section id="builder-detachment-step" class="builder-step" hidden><div class="builder-step-heading"><div><b>디테치먼트 선택</b><small>선택하면 아래에서 바로 유닛을 추가할 수 있습니다.</small></div></div><div id="builder-detachment-list" class="builder-detachment-list"></div><label id="builder-detachment-manual-wrap" class="builder-manual-detachment" hidden>목록에 없으면 직접 입력<input id="builder-detachment-manual" type="text" placeholder="디테치먼트 이름"></label><div id="builder-detachment-description" class="builder-detachment-description" hidden></div></section>
+          <section id="builder-unit-step" class="builder-step" hidden><div class="builder-step-heading"><div><b>유닛 추가·편집</b><small>역할별 ＋로 유닛을 채용하고, 편성 항목을 눌러 유닛 관리 화면을 여세요.</small></div></div><div class="builder-workspace"><section class="builder-catalog-pane"><div class="builder-pane-heading"><b>유닛 선택</b><span id="builder-unit-count"></span></div><div class="builder-unit-filters"><input id="builder-unit-search" type="search" placeholder="유닛 이름 또는 키워드 검색" autocomplete="off"><select id="builder-unit-category" aria-label="유닛 역할 필터"><option value="all">모든 역할</option><option value="epicHero">에픽 히어로</option><option value="character">캐릭터</option><option value="battleline">전열</option><option value="transport">전용 수송</option><option value="infantry">보병</option><option value="mounted">기승</option><option value="vehicle">차량</option><option value="monster">몬스터</option><option value="beast">야수</option><option value="swarm">군집</option><option value="aircraft">항공기</option><option value="fortification">요새화</option><option value="other">기타 데이터시트</option></select></div><div id="builder-unit-catalog" class="builder-unit-catalog"></div></section><section class="builder-roster-pane"><div class="builder-pane-heading"><b>채용한 유닛</b><span id="builder-roster-count">0개</span></div><div id="builder-unit-list" class="roster-builder-list"></div></section></div><section id="builder-unit-detail" class="builder-unit-detail" hidden></section></section>
           <div class="roster-builder-footer"><strong id="builder-total">0 / 1000점 · DP 0 / 2</strong><button id="builder-apply" class="primary" type="button" disabled>초안 만들고 데이터 보기</button></div>
           <p class="hint">지원 데이터가 있는 유닛은 모델 수를 바꾸면 포인트 구간을 자동 반영합니다. 무장·인핸스먼트·리더/서포트 합류를 편집해 초안에 기록할 수 있습니다. 일부 장비 선택의 인원별 합법성은 원본 데이터가 제한적이므로 데이터시트와 최종 대조가 필요합니다.</p>
         </div>
@@ -107,13 +109,14 @@
   <script defer src="stratagem-translations.js?v=20261030-3"></script>
   <script defer src="roster-builder-wargear-policy.js?v=20261104-1"></script>
   <script defer src="app-data-cache.js?v=20261104-3"></script>
-  <script defer src="data/40kdc-local.generated.js?v=20261128-1"></script>
-  <script defer src="data/official-points-2026-12-09.js?v=20261212-2"></script>
-  <script defer src="data-source-40kdc.js?v=20261212-balance-1"></script>
-  <script defer src="datasheet-images.generated.js?v=20261106-1"></script>
-  <script defer src="datasheet-images.js?v=20261106-1"></script>
-  <script defer src="app.js?v=20261212-enhancement-order-1"></script>
+  <script defer src="data/40kdc-local.generated.js?v=20261219-land-speeder-2"></script>
+  <script defer src="data/official-points-2026-12-09.js?v=20261217-1"></script>
+  <script defer src="data-source-40kdc.js?v=20261219-land-speeder-2"></script>
+  <script defer src="datasheet-images.generated.js?v=20261219-land-speeder-2"></script>
+  <script defer src="datasheet-images.js?v=20261219-land-speeder-2"></script>
+  <script defer src="weapon-expectation.js?v=20261219-2"></script>
+  <script defer src="app.js?v=20261219-land-speeder-2"></script>
   <script defer src="roster-builder-ui.js?v=20261104-1"></script>
-  <script defer src="roster-builder-official-ui.js?v=20261212-balance-1"></script>
+  <script defer src="roster-builder-official-ui.js?v=20261219-land-speeder-2"></script>
 </body>
 </html>
