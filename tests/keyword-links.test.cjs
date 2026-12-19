@@ -120,6 +120,8 @@ test('other rule descriptions link unbracketed weapon and deployment keywords', 
 test('weapon-granted keywords can open their rule explanation', () => {
   const html = context.renderWeaponBuffKeywords([{label:'지속 명중 1', description:'', sourceName:'타이투스', sourceRule:'공세'}]);
   assert.match(html, /class="keyword-chip weapon-buff-keyword" data-keyword="sustained hits 1"/);
+  const conditional=context.renderWeaponBuffKeywords([{label:'치명타 명중 (차량 제외)',description:'',sourceName:'분대',sourceRule:'규칙'}]);
+  assert.match(conditional,/치명타 명중 \(차량 제외\) \(Lethal Hits: non-VEHICLE\)/);
 });
 
 test('Psychic Hood translation retains threshold and psychic-only condition links', () => {
@@ -166,4 +168,7 @@ test('InSv source corrects the approved Force Dome translation without changing 
   assert.equal(rules.correctRuleStatTranslation('The bearer has a 4+ invulnerable save.','장착자는 4+ 무적 방어를 가집니다.'),'장착자는 무적 방어 4+ (InSv 4+)를 가집니다.');
   assert.equal(rules.correctRuleStatTranslation('The bearer has a 4+ invulnerable save.','장착 모델은 무적 방어 4+ (InSv 4+)를 가집니다.'),'장착 모델은 무적 방어 4+ (InSv 4+)를 가집니다.');
   assert.equal(rules.correctRuleStatTranslation('This unit has Sv 4+.','4+ 방어력을 얻습니다.'),'4+ 방어력을 얻습니다.');
+  assert.equal(rules.correctRuleStatTranslation('Re-roll the wound roll.','타격 굴림을 다시 굴립니다.'),'상처 굴림(W)을 다시 굴립니다.');
+  assert.equal(rules.correctRuleStatTranslation('Re-roll the hit roll.','타격 굴림을 다시 굴립니다.'),'타격 굴림을 다시 굴립니다.');
+  assert.equal(rules.correctRuleStatTranslation('The attack has +1 S.','이 공격은 S가 1 높아집니다.'),'이 공격은 위력(S)이 1 높아집니다.');
 });

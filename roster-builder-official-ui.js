@@ -53,6 +53,19 @@ function builderSnapshotForText(text) {
   };
 }
 
+function builderEntryPoints(entry) {
+  let total = builderPointsFor(entry.unit, entry.models);
+  const costs = Object.fromEntries(Object.entries(entry.unit.officialWargearCosts || {}).map(([name, cost]) => [norm(name), Number(cost) || 0]));
+  for (const [optionId, selection] of Object.entries(entry.wargearSelections || {})) {
+    const option = (entry.unit.wargearOptions || []).find(item => String(item.id) === optionId);
+    if (!option || selection.choiceIndex == null) continue;
+    const choices = option.replacementChoice?.length ? option.replacementChoice : [option.replacement || []];
+    const chosen = choices[Number(selection.choiceIndex)] || [];
+    total += (selection.modelIndices || []).length * chosen.reduce((sum, name) => sum + (costs[norm(name)] || 0), 0);
+  }
+  return total;
+}
+
 function builderUnitsFromSnapshot(snapshot) {
   if(snapshot?.schema !== 1 || !Array.isArray(snapshot.units) || !snapshot.units.length) return null;
   const entries=[];
@@ -70,7 +83,7 @@ function builderUnitsFromSnapshot(snapshot) {
         if(Object.hasOwn(saved.modelGroupCounts||{},key))entry.modelGroupCounts[key]=Number(saved.modelGroupCounts[key]);
       });
       initializeBuilderModelGroups(entry);
-      entry.points=builderPointsFor(unit,entry.models);
+      entry.points=builderEntryPoints(entry);
     }
     const availableGear=new Set(builderWeaponOptions(unit));
     for(const [name,count] of Object.entries(saved.gearCounts||{})){
@@ -85,6 +98,7 @@ function builderUnitsFromSnapshot(snapshot) {
       const indices=[...new Set((Array.isArray(choice.modelIndices)?choice.modelIndices:[]).filter(index=>Number.isInteger(index)&&index>=0&&index<entry.models))];
       if(indices.length)entry.wargearSelections[String(option.id)]={choiceIndex:choice.choiceIndex,modelIndices:indices.slice(0,builderWargearCountLimit(entry,option))};
     }
+    entry.points = builderEntryPoints(entry);
     const name=String(saved.enhancementName||"");
     if(name)entry.enhancement=builderOptionsForEnhancement(entry).find(option=>
       normalizeRosterEnhancementName(localizedRuleValue(option.name,"en")||"")===normalizeRosterEnhancementName(name))||null;
@@ -782,7 +796,7 @@ detail.addEventListener("click", event => {
     if (total < (Number(entry.unit.modelCount?.min) || 1) || total > (Number(entry.unit.modelCount?.max) || 99)) return;
     entry.modelGroupCounts[key] = next;
     entry.models = total;
-    entry.points = builderPointsFor(entry.unit, total);
+    entry.points = builderEntryPoints(entry);
     renderRosterBuilderList();
     return;
   }
@@ -792,7 +806,7 @@ detail.addEventListener("click", event => {
     const min = Number(entry.unit.modelCount?.min) || 1;
     const max = Number(entry.unit.modelCount?.max) || 99;
     entry.models = Math.max(min, Math.min(max, (Number(entry.models) || min) + Number(modelStep.dataset.modelStep)));
-    entry.points = builderPointsFor(entry.unit, entry.models);
+    entry.points = builderEntryPoints(entry);
     renderRosterBuilderList();
     return;
   }
@@ -851,6 +865,7 @@ detail.addEventListener("change", event => {
       selection.modelIndices = [...indexes].sort((a, b) => a - b);
       if (!selection.modelIndices.length) delete entry.wargearSelections[id];
     }
+    entry.points = builderEntryPoints(entry);
     renderRosterBuilderList();
     return;
   }
@@ -977,6 +992,7 @@ function builderRestoreLoadout(entry, parsedUnit) {
       entry.weapons = entry.unit.wargearOptions?.length
         ? []
         : options.filter(name => normalizeLoadoutText(rawGear).includes(normalizeLoadoutText(name)));
+  entry.points = builderEntryPoints(entry);
 }
 
 async function editSavedRosterInBuilder(savedId) {

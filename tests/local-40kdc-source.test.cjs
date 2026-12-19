@@ -42,6 +42,73 @@ test('local adapter groups both Melta rifle profiles under the same weapon and k
   assert(sword.rosterAliases.includes('Master-crafted power weapon'));
 });
 
+test('fixed Librarian loadout keeps its Force weapon when the roster omits default gear',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const context=vm.createContext({window:{},norm:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''),weaponName:value=>value,translateTerms:value=>value,profileDisplayName:profile=>profile.name});
+  vm.runInContext(app.slice(app.indexOf('function fortykdcKeywordLabel('),app.indexOf('function enrichFortykdcUnitLoadouts(')),context);
+  vm.runInContext(app.slice(app.indexOf('function normalizeLoadoutText('),app.indexOf('function replaceRosterWeaponChoice(')),context);
+  vm.runInContext(app.slice(app.indexOf('function weaponEquippedModelCount('),app.indexOf('function equippedWargearProfiles(')),context);
+  vm.runInContext(app.slice(app.indexOf('function rosterWithFixedDefaultWeapons('),app.indexOf('function renderProfiles(')),context);
+  const source=localSource().WarhammerFortykdcSource;
+  const rawUnits=source.get('adeptus-astartes','units.json'),rawWeapons=source.get('adeptus-astartes','weapons.json');
+  const [unit]=context.adaptFortykdcUnits(rawUnits.filter(item=>item.id==='librarian'),rawWeapons,'adeptus-astartes');
+  const composition=source.get('adeptus-astartes','unit-compositions.json').find(item=>item.unit_id==='librarian');
+  const byId=new Map(rawWeapons.map(item=>[item.id,item.name]));
+  const defaults=composition.models[0].default_weapon_ids.map(id=>byId.get(id));
+  assert(defaults.includes('Force weapon'));
+  const dataUnit={profiles:unit.profiles,modelGroups:[{name:'Librarian',defaultWeapons:defaults}],wargearOptions:[]};
+  const roster=context.rosterWithFixedDefaultWeapons({equipment:'Bolt pistol',modelLoadouts:[]},dataUnit,1);
+  const melee=unit.profiles.find(profile=>profile.name==='Force weapon');
+  assert.equal(melee.typeName,'Melee Weapons');
+  assert.equal(context.weaponLoadoutAssignments(melee,roster,1,unit.profiles).reduce((sum,item)=>sum+item.count,0),1);
+  const replaceable=context.rosterWithFixedDefaultWeapons({equipment:'Bolt pistol',modelLoadouts:[]},{...dataUnit,wargearOptions:[{replaces:['Force weapon']}]},1);
+  assert.equal(context.weaponLoadoutAssignments(melee,replaceable,1,unit.profiles).length,0);
+  const unrelatedChoice=context.rosterWithFixedDefaultWeapons({equipment:'Bolt pistol',modelLoadouts:[]},{...dataUnit,wargearOptions:[{replaces:['Bolt pistol']}]},1);
+  assert.equal(context.weaponLoadoutAssignments(melee,unrelatedChoice,1,unit.profiles).length,1);
+});
+
+test('fixed default equipment is restored by model without restoring replaceable weapons',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const context=vm.createContext({window:{},norm:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''),weaponName:value=>value,translateTerms:value=>value,profileDisplayName:profile=>profile.name});
+  vm.runInContext(app.slice(app.indexOf('function fortykdcKeywordLabel('),app.indexOf('function enrichFortykdcUnitLoadouts(')),context);
+  vm.runInContext(app.slice(app.indexOf('function normalizeLoadoutText('),app.indexOf('function replaceRosterWeaponChoice(')),context);
+  vm.runInContext(app.slice(app.indexOf('function weaponEquippedModelCount('),app.indexOf('function equippedWargearProfiles(')),context);
+  vm.runInContext(app.slice(app.indexOf('function rosterWithFixedDefaultWeapons('),app.indexOf('function renderProfiles(')),context);
+  const source=localSource().WarhammerFortykdcSource,units=source.get('adeptus-astartes','units.json'),weapons=source.get('adeptus-astartes','weapons.json');
+  const [unit]=context.adaptFortykdcUnits(units.filter(item=>item.id==='scout-squad'),weapons,'adeptus-astartes');
+  const composition=source.get('adeptus-astartes','unit-compositions.json').find(item=>item.unit_id==='scout-squad');
+  const rawOptions=source.get('adeptus-astartes','wargear-options.json').filter(item=>item.unit_id==='scout-squad');
+  const byId=new Map(weapons.map(item=>[item.id,item.name]));
+  const dataUnit={profiles:unit.profiles,modelGroups:composition.models.map(model=>({name:model.name,defaultWeapons:model.default_weapon_ids.map(id=>byId.get(id))})),wargearOptions:rawOptions.map(option=>({replaces:option.replaces.map(id=>byId.get(id))}))};
+  const roster=context.rosterWithFixedDefaultWeapons({modelLoadouts:[{name:'Scout Sergeant',models:1,items:[{name:'Boltgun',count:1}]},{name:'Scouts',models:4,items:[{name:'Shotgun',count:4}]}]},dataUnit,5);
+  const sergeant=roster.modelLoadouts[0].items.map(item=>item.name.toLowerCase()),scouts=roster.modelLoadouts[1].items.map(item=>item.name.toLowerCase());
+  assert(sergeant.some(name=>name.includes('bolt pistol')));
+  assert(scouts.some(name=>name.includes('bolt pistol')));
+  assert(!scouts.some(name=>name.includes('boltgun')));
+});
+
+test('every fixed default weapon in the local Astartes catalogue has a display profile',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const context=vm.createContext({window:{},norm:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'')});
+  vm.runInContext(app.slice(app.indexOf('function fortykdcKeywordLabel('),app.indexOf('function enrichFortykdcUnitLoadouts(')),context);
+  const source=localSource().WarhammerFortykdcSource;
+  const units=source.get('adeptus-astartes','units.json'),weapons=source.get('adeptus-astartes','weapons.json');
+  const compositions=source.get('adeptus-astartes','unit-compositions.json'),options=source.get('adeptus-astartes','wargear-options.json');
+  const rawUnitById=new Map(units.map(unit=>[unit.id,unit])),weaponIds=new Set(weapons.map(weapon=>weapon.id));
+  const adaptedById=new Map(context.adaptFortykdcUnits(units,weapons,'adeptus-astartes').map(unit=>[unit.id.replace(/^40kdc-/,''),unit]));
+  let checked=0;
+  for(const composition of compositions){
+    const replaceable=new Set(options.filter(option=>option.unit_id===composition.unit_id).flatMap(option=>option.replaces||[]));
+    for(const model of composition.models||[])for(const id of model.default_weapon_ids||[]){
+      if(replaceable.has(id)||!weaponIds.has(id))continue;
+      assert(rawUnitById.get(composition.unit_id)?.weapon_ids?.includes(id),`${composition.unit_id}: ${id} missing unit link`);
+      assert(adaptedById.get(composition.unit_id)?.profiles?.some(profile=>profile.id.startsWith(`40kdc:${id}:`)&&/weapon/i.test(profile.typeName)),`${composition.unit_id}: ${id} missing weapon profile`);
+      checked++;
+    }
+  }
+  assert(checked>400);
+});
+
 test('Bladeguard roster power weapons resolve to the current sword profile for every model',()=>{
   const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
   const context=vm.createContext({window:{},norm:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''),weaponName:value=>value,translateTerms:value=>value,profileDisplayName:profile=>profile.name});
@@ -61,6 +128,39 @@ test('Bladeguard roster power weapons resolve to the current sword profile for e
   assert.equal(context.unmatchedRosterWeapons(roster,weapons,unit.profiles).length,0);
   const unrelated={name:'Master-crafted Power Sword',typeName:'Melee Weapons'};
   assert.equal(context.weaponRosterItemMatches(unrelated,'Master-crafted power weapon',[unrelated]),false);
+});
+
+test('Aggressor singular roster power fists resolve to the plural source profile',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const context=vm.createContext({window:{},norm:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''),weaponName:value=>value,translateTerms:value=>value,profileDisplayName:profile=>profile.name});
+  vm.runInContext(app.slice(app.indexOf('function fortykdcKeywordLabel('),app.indexOf('function enrichFortykdcUnitLoadouts(')),context);
+  vm.runInContext(app.slice(app.indexOf('function normalizeLoadoutText('),app.indexOf('function replaceRosterWeaponChoice(')),context);
+  vm.runInContext(app.slice(app.indexOf('function weaponEquippedModelCount('),app.indexOf('function equippedWargearProfiles(')),context);
+  const source=localSource().WarhammerFortykdcSource;
+  const [unit]=context.adaptFortykdcUnits(source.get('adeptus-astartes','units.json').filter(item=>item.id==='aggressor-squad'),source.get('adeptus-astartes','weapons.json'),'adeptus-astartes');
+  const fists=unit.profiles.find(profile=>profile.name.toLowerCase()==='twin power fists');
+  assert.ok(fists);
+  const roster={modelLoadouts:[
+    {name:'Aggressor Sergeant',models:1,items:[{name:'Twin power fist',count:1}]},
+    {name:'Aggressors',models:2,items:[{name:'Twin power fist',count:2}]}
+  ]};
+  assert.equal(context.weaponLoadoutAssignments(fists,roster,3,unit.profiles).reduce((sum,item)=>sum+item.count,0),3);
+  assert.equal(context.unmatchedRosterWeapons(roster,[fists],unit.profiles).length,0);
+});
+
+test('Heavy Intercessor Korean heavy bolter resolves without a missing profile',()=>{
+  const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+  const context=vm.createContext({window:{},norm:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''),weaponName:value=>value,translateTerms:value=>value,profileDisplayName:profile=>profile.name});
+  vm.runInContext(app.slice(app.indexOf('function fortykdcKeywordLabel('),app.indexOf('function enrichFortykdcUnitLoadouts(')),context);
+  vm.runInContext(app.slice(app.indexOf('function normalizeLoadoutText('),app.indexOf('function replaceRosterWeaponChoice(')),context);
+  vm.runInContext(app.slice(app.indexOf('function weaponEquippedModelCount('),app.indexOf('function equippedWargearProfiles(')),context);
+  const source=localSource().WarhammerFortykdcSource;
+  const [unit]=context.adaptFortykdcUnits(source.get('adeptus-astartes','units.json').filter(item=>item.id==='heavy-intercessor-squad'),source.get('adeptus-astartes','weapons.json'),'adeptus-astartes');
+  const bolter=unit.profiles.find(profile=>profile.name.toLowerCase()==='heavy bolter');
+  assert.ok(bolter);
+  const roster={modelLoadouts:[{name:'Heavy Intercessor',models:1,items:[{name:'중형 볼터',count:1}]}]};
+  assert.equal(context.weaponLoadoutAssignments(bolter,roster,1,unit.profiles)[0]?.count,1);
+  assert.equal(context.unmatchedRosterWeapons(roster,[bolter],unit.profiles).length,0);
 });
 
 test('Eradicator multi-melta equips both standard and Hunter profiles from Korean roster text',()=>{

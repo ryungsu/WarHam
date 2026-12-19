@@ -47,6 +47,11 @@ test('data overview includes collapsed faction rules, detachment abilities and s
     uniqueStratagemItems:items=>items,
     selectedDetachmentStratagems:()=>[{name:'Detachment Stratagem'}],
     renderDataOverviewStratagemRows:items=>items.map(item=>item.name).join(''),
+    rosterDetachmentOptions:()=>[{id:'gladius',detachment:'Gladius Task Force'}],
+    detachmentNameMatches:(a,b)=>a===b,
+    norm:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''),
+    stratagemDisplayName:item=>item.name,
+    stratagemFieldText:(item,field)=>item[field]||'',
     factionArmyRules:[{name:{ko:'전투 교리',en:'Combat Doctrines'},rules:[{text:{ko:'팩션 규칙 설명'}}]}],
     detachmentRules:[{name:{ko:'신속한 공격',en:'Swift Assault'},rules:[{text:{ko:'편제 능력 설명'}}]}],
     localizedRuleValue:value=>typeof value==='object'?value.ko||value.en:value,
@@ -70,6 +75,30 @@ test('data overview includes collapsed faction rules, detachment abilities and s
   assert.match(html,/data-stratagem-section="common"[^>]*><summary>공용 스트라타젬 <span>1개/);
   assert.match(html,/data-stratagem-section="detachment"[^>]*><summary>선택 편제 스트라타젬 <span>1개/);
   assert.doesNotMatch(html,/data-(?:rule|stratagem)-section="(?:faction|common|detachment)" open/);
+});
+
+test('selected stratagems follow roster detachment order, then use phase', () => {
+  const context=vm.createContext({
+    norm:value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,''),
+    rosterDetachmentOptions:()=>[{id:'b',detachment:'Second Force'},{id:'a',detachment:'First Force'}],
+    detachmentNameMatches:(a,b)=>a===b,
+    stratagemFieldText:(item,field)=>item[field]||'',
+    stratagemDisplayName:item=>item.name,
+    renderDataOverviewStratagemRows:items=>items.map(item=>item.name).join('|'),
+    translateTerms:value=>value,
+    escapeHtml:value=>value,
+  });
+  const start=source.indexOf('function dataOverviewStratagemPhase('),end=source.indexOf('function renderDataDetachmentOverview(',start);
+  vm.runInContext(source.slice(start,end),context);
+  const items=[
+    {name:'First Shooting',detachment:'First Force',phases:['Shooting']},
+    {name:'Second Fight',detachment:'Second Force',phases:['Fight']},
+    {name:'First Command',detachment:'First Force',phases:['Command']},
+    {name:'Second Movement',detachment:'Second Force',phases:['Movement']},
+  ];
+  const html=context.renderDataOverviewDetachmentStratagems(items,'First Force, Second Force');
+  assert.match(html,/First Force.*First Command\|First Shooting.*Second Force.*Second Movement\|Second Fight/s);
+  assert.equal((html.match(/data-stratagem-detachment-group/g)||[]).length,2);
 });
 
 test('keyword roster matches combine attached units and ignore partial keyword names', () => {

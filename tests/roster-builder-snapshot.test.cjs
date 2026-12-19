@@ -34,6 +34,7 @@ function fixture() {
     builderWargearCountLimit: () => 1,
     builderOptionsForEnhancement: entry => entry.unit === leader ? [enhancement] : [],
     localizedRuleValue: value => value,
+    norm: value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, ''),
     normalizeRosterEnhancementName: value => String(value).toLowerCase(),
     initializeBuilderModelGroups: entry => {
       entry.models = Object.values(entry.modelGroupCounts).reduce((sum, value) => sum + value, 0);
